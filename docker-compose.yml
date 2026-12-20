@@ -1,0 +1,123 @@
+# Runs everything on this computer:    docker compose up -d --build
+# Add Prometheus and Grafana:          docker compose --profile monitoring up -d --build
+# Stop and delete all data:            docker compose --profile monitoring down -v
+name: steadyhook
+
+# Two copies of the server share the work, so one can be stopped without stopping deliveries.
+x-server: &server
+  build: .
+  image: steadyhook
+  depends_on:
+    postgres:
+      condition: service_healthy
+    kafka:
+      condition: service_healthy
+  restart: unless-stopped
+  mem_limit: 640m
+
+# Delays are shorter than the defaults in application.yml, so there is something to watch.
+# frontend/src/demo/rules.ts has the same values.
+x-server-settings: &server-settings
+  DB_URL: jdbc:postgresql://postgres:5432/steadyhook?reWriteBatchedInserts=true
+  KAFKA_SERVERS: kafka:19092
+  STEADYHOOK_API_KEY: ${STEADYHOOK_API_KEY:-}
+  # The practice receiver is on a private network. Leave this off when sending to real apps.
+  STEADYHOOK_ALLOW_PRIVATE_NETWORKS: "true"
+  STEADYHOOK_REQUEST_TIMEOUT: 5s
+  STEADYHOOK_LEASE: 15s
+  STEADYHOOK_MAX_ATTEMPTS: 6
+  STEADYHOOK_FIRST_DELAY: 1s
+  STEADYHOOK_MAX_DELAY: 10s
+  STEADYHOOK_PAUSE_AFTER_FAILURES: 5
+  STEADYHOOK_PAUSE_DURATION: 3s
+
+services:
+  server-1:
+    <<: *server
+    environment:
+      <<: *server-settings
+      STEADYHOOK_DEMO_RECEIVER_URL: http://receiver:9000
+      STEADYHOOK_DEMO_SECRET: &practice-secret whsec_cHJhY3RpY2Utc2VjcmV0LWZvci1sb2NhbC11c2Utb25seQ==
+    ports:
+      - "127.0.0.1:8080:8080"
+
+  server-2:
+    <<: *server
+    environment:
+      <<: *server-settings
+
+  receiver:
+    image: eclipse-temurin:21-jdk
+    command: java -Xmx128m /Receiver.java
+    environment:
+      WEBHOOK_SECRET: *practice-secret
+    volumes:
+      - ./receiver/Receiver.java:/Receiver.java:ro
+    restart: unless-stopped
+    mem_limit: 384m
+
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: steadyhook
+      POSTGRES_USER: steadyhook
+      POSTGRES_PASSWORD: steadyhook
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U steadyhook"]
+      interval: 3s
+      retries: 20
+
+  kafka:
+    image: apache/kafka:3.9.1
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@localhost:9093
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENERS: INTERNAL://:19092,LOCAL://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka:19092,LOCAL://localhost:9092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: INTERNAL:PLAINTEXT,LOCAL:PLAINTEXT,CONTROLLER:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_LOG_RETENTION_HOURS: 24
+      KAFKA_HEAP_OPTS: -Xmx384m -Xms256m
+    ports:
+      - "127.0.0.1:9092:9092"
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 > /dev/null"]
+      interval: 5s
+      timeout: 10s
+      retries: 20
+    mem_limit: 768m
+
+  prometheus:
+    profiles: [monitoring]
+    image: prom/prometheus:v3.5.0
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports:
+      - "127.0.0.1:9090:9090"
+    mem_limit: 256m
+
+  grafana:
+    profiles: [monitoring]
+    image: grafana/grafana:12.1.0
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /etc/grafana/provisioning/dashboards/steadyhook.json
+    volumes:
+      - ./monitoring/grafana:/etc/grafana/provisioning:ro
+    ports:
+      - "127.0.0.1:3000:3000"
+    mem_limit: 384m
+
+volumes:
+  postgres-data:

@@ -33,14 +33,14 @@ public class Receiver {
 
     private enum Mode { WORKING, DOWN, SLOW }
 
-    /** One pretend app, such as a warehouse system. */
+    /** One pretend app, such as one that texts reminders. */
     private static class App {
         volatile Mode mode = Mode.WORKING;
         final AtomicLong accepted = new AtomicLong();
         final Set<String> messageIds = ConcurrentHashMap.newKeySet();
     }
 
-    private final Map<String, App> apps = Map.of("warehouse", new App(), "email", new App());
+    private final Map<String, App> apps = Map.of("reminders", new App(), "schedule", new App());
     private final byte[] key;
 
     private Receiver(String secret) {
@@ -105,14 +105,14 @@ public class Receiver {
         }
     }
 
-    /** GET shows each app's mode and counts. PUT changes a mode, as in {"app":"email","mode":"DOWN"}. */
+    /** GET shows each app's mode and counts. PUT changes a mode, as in {"app":"schedule","mode":"DOWN"}. */
     private void handleControl(HttpExchange exchange) throws IOException {
         String body = new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
         if (exchange.getRequestMethod().equals("PUT") && !changeMode(body)) {
             reply(exchange, 400, "{\"error\":\"Expected an app and a mode\"}");
             return;
         }
-        reply(exchange, 200, "{\"warehouse\":" + describe("warehouse") + ",\"email\":" + describe("email") + "}");
+        reply(exchange, 200, "{\"reminders\":" + describe("reminders") + ",\"schedule\":" + describe("schedule") + "}");
     }
 
     private boolean changeMode(String body) {

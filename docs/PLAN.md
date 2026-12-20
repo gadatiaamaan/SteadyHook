@@ -41,7 +41,7 @@ SteadyHook takes that job over. An app hands it an event once, and SteadyHook ke
 |---|---|
 | Rules such as retry delays and signatures | Unit tests |
 | Delivery, retries, pausing, isolation, and recovery | Integration tests against real PostgreSQL and Kafka |
-| Nothing is lost when a server is killed | `scripts/crash-test.sh` kills one mid-run and counts what arrived |
+| Nothing is lost when a server is killed | `scripts/crash-test.mjs` kills one mid-run and counts what arrived |
 | Speed | `scripts/load-test.mjs`, with results in [LOAD_TEST.md](LOAD_TEST.md) |
 | The browser demo follows the same rules | Unit tests for the simulation |
 

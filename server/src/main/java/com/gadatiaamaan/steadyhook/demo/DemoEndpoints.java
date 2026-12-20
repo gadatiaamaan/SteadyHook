@@ -24,8 +24,8 @@ public class DemoEndpoints implements ApplicationRunner {
     @Override
     public void run(ApplicationArguments arguments) {
         if (endpoints.findAll().isEmpty()) {
-            add("Warehouse", "/warehouse");
-            add("Email service", "/email");
+            add("Text reminders", "/reminders");
+            add("Volunteer schedule", "/schedule");
         }
     }
 

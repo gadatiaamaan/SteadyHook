@@ -1,0 +1,24 @@
+# Publishes the demo: the dashboard running on a simulation in the visitor's browser (frontend/src/demo).
+# It is only static files, with no functions or database, so it fits Netlify's free plan.
+
+[build]
+  base    = "frontend"
+  publish = "dist"
+  # Netlify sets URL to the site's address. Link previews need it.
+  command = "VITE_DEMO=true VITE_SITE_URL=$URL npm run build"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options  = "nosniff"
+    X-Frame-Options         = "DENY"
+    Referrer-Policy         = "strict-origin-when-cross-origin"
+    Content-Security-Policy = "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"

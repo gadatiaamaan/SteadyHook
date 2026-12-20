@@ -65,16 +65,20 @@ public class DispatchRepository {
                 .single();
     }
 
+    /**
+     * Collecting the IDs into an array makes PostgreSQL find them once and then update exactly those rows.
+     * Written as "id in (select ...)", it can choose to go through the whole waiting line for every batch instead.
+     */
     private List<DispatchedDelivery> reserve(long endpointId, int limit) {
         return db.sql("""
                         update deliveries
                         set status = 'QUEUED', dispatch_number = dispatch_number + 1,
                             lease_until = now() + :leaseMs * interval '1 millisecond'
-                        where id in (select id from deliveries
-                                     where endpoint_id = :endpointId and status = 'WAITING' and next_attempt_at <= now()
-                                     order by next_attempt_at, id
-                                     limit :limit)
-                          and status = 'WAITING'
+                        where id = any (array(select id from deliveries
+                                              where endpoint_id = :endpointId and status = 'WAITING'
+                                                and next_attempt_at <= now()
+                                              order by next_attempt_at, id
+                                              limit :limit))
                         returning id, dispatch_number
                         """)
                 .param("leaseMs", properties.sending().lease().toMillis())
