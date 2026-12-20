@@ -1,0 +1,13 @@
+target/
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+.netlify/
+.idea/
+*.iml
+.vscode/
+.claude/
+.DS_Store
+*.log

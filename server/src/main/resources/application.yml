@@ -1,0 +1,63 @@
+spring:
+  application:
+    name: steadyhook
+  threads:
+    virtual:
+      enabled: true
+  lifecycle:
+    timeout-per-shutdown-phase: 20s
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5433/steadyhook?reWriteBatchedInserts=true}
+    username: ${DB_USERNAME:steadyhook}
+    password: ${DB_PASSWORD:steadyhook}
+    hikari:
+      maximum-pool-size: ${DB_POOL_SIZE:20}
+  kafka:
+    bootstrap-servers: ${KAFKA_SERVERS:localhost:9092}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.LongSerializer
+      value-serializer: org.apache.kafka.common.serialization.IntegerSerializer
+      acks: all
+      properties:
+        linger.ms: 5
+        # The database is the source of truth, so give up quickly when Kafka is down and try again later.
+        max.block.ms: 3000
+        delivery.timeout.ms: 10000
+        request.timeout.ms: 5000
+    consumer:
+      group-id: steadyhook-workers
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.LongDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.IntegerDeserializer
+    listener:
+      concurrency: 3
+
+server:
+  port: ${PORT:8080}
+  shutdown: graceful
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus
+
+steadyhook:
+  api-key: ${STEADYHOOK_API_KEY:}
+  allow-private-networks: ${STEADYHOOK_ALLOW_PRIVATE_NETWORKS:false}
+  keep-events-for: ${STEADYHOOK_KEEP_EVENTS_FOR:30d}
+  sending:
+    max-in-progress-per-endpoint: 100
+    max-in-progress-per-server: 500
+    request-timeout: ${STEADYHOOK_REQUEST_TIMEOUT:10s}
+    lease: ${STEADYHOOK_LEASE:30s}
+  retry:
+    max-attempts: ${STEADYHOOK_MAX_ATTEMPTS:10}
+    first-delay: ${STEADYHOOK_FIRST_DELAY:5s}
+    max-delay: ${STEADYHOOK_MAX_DELAY:6h}
+  pause:
+    after-failures: ${STEADYHOOK_PAUSE_AFTER_FAILURES:5}
+    duration: ${STEADYHOOK_PAUSE_DURATION:30s}
+  demo:
+    receiver-url: ${STEADYHOOK_DEMO_RECEIVER_URL:}
+    secret: ${STEADYHOOK_DEMO_SECRET:}
