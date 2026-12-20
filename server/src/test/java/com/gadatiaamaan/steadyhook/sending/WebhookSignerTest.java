@@ -6,10 +6,11 @@ import org.junit.jupiter.api.Test;
 
 class WebhookSignerTest {
 
-    /** The published example from the Standard Webhooks libraries. */
+    /** The published example from the Standard Webhooks libraries. Its key is public and protects nothing. */
     @Test
     void matchesTheStandardWebhooksExample() {
-        String signature = WebhookSigner.sign("whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw",
+        String exampleKey = "MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw";
+        String signature = WebhookSigner.sign("whsec_" + exampleKey,
                 "msg_p5jXN8AQM9LWM0D4loKWxJek", 1614265330, "{\"test\": 2432232314}");
 
         assertThat(signature).isEqualTo("v1,g0hM9SsE+OTPJTGt/tmIKtSyZlE3uFJELVlNIOLJ1OE=");

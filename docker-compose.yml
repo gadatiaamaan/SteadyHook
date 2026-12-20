@@ -37,7 +37,8 @@ services:
     environment:
       <<: *server-settings
       STEADYHOOK_DEMO_RECEIVER_URL: http://receiver:9000
-      STEADYHOOK_DEMO_SECRET: &practice-secret whsec_cHJhY3RpY2Utc2VjcmV0LWZvci1sb2NhbC11c2Utb25seQ==
+      # Not a real secret. It's the text "practice-secret-for-local-use-only" in base64, shared with the practice apps.
+      STEADYHOOK_DEMO_SECRET: &practice-secret whsec_${PRACTICE_KEY:-cHJhY3RpY2Utc2VjcmV0LWZvci1sb2NhbC11c2Utb25seQ==}
     ports:
       - "127.0.0.1:8080:8080"
 

@@ -80,6 +80,7 @@ Encrypted signing secrets, separate API keys for each team, and alerts when an e
 
 ## Links
 
+- **Demo:** [steadyhook.netlify.app](https://steadyhook.netlify.app)
 - **Source code:** [github.com/gadatiaamaan/SteadyHook](https://github.com/gadatiaamaan/SteadyHook)
 - **Design:** [ARCHITECTURE.md](ARCHITECTURE.md)
 - **Test results:** [LOAD_TEST.md](LOAD_TEST.md)

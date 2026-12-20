@@ -14,6 +14,8 @@ Apps tell each other about new events by sending messages called webhooks. When 
 
 It's free and open source, so a small team or nonprofit can run it without paying for a hosted service.
 
+**[Try the demo](https://steadyhook.netlify.app)**: send 10,000 events, break an app, and watch it recover. It's a simulation that runs in your browser. The [quick start](#quick-start) runs the real system.
+
 ![The dashboard while one app is down: its messages wait safely, and the other app keeps receiving](docs/images/dashboard.png)
 
 | | |
