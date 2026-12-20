@@ -5,6 +5,8 @@ WORKDIR /app
 COPY frontend/package.json frontend/package-lock.json ./
 RUN npm ci
 COPY frontend/ ./
+# Only the public demo needs its own address, for link previews.
+ENV VITE_SITE_URL=
 RUN npm run build
 
 FROM eclipse-temurin:21-jdk AS server

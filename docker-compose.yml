@@ -48,7 +48,8 @@ services:
 
   receiver:
     image: eclipse-temurin:21-jdk
-    command: java -Xmx128m /Receiver.java
+    # Java's built-in HTTP server drops connections beyond 200 idle ones without warning. Two busy servers use more.
+    command: java -Xmx128m -Dsun.net.httpserver.maxIdleConnections=2000 /Receiver.java
     environment:
       WEBHOOK_SECRET: *practice-secret
     volumes:

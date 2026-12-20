@@ -8,6 +8,7 @@ const STEADY_EVENTS_PER_SECOND = 100
 const STEADY_SECONDS = 15
 const SAMPLE_PAGES = 40
 
+await waitUntilFinished()
 await warmUp()
 await measureBurst()
 await measureSteadyTraffic()

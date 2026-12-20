@@ -98,7 +98,7 @@ select { min-height: 36px; padding: 4px 8px; background: var(--page); border: 1p
 .panel .narration { min-height: 3.1em; padding: 14px 18px; background: var(--page); color: var(--ink); border-radius: 10px; max-width: none; }
 
 /* Status: always an icon and a word, never color alone */
-.status { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; white-space: nowrap; }
+.status { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; white-space: nowrap; vertical-align: bottom; }
 .status-delivered, .status-healthy { color: var(--good); }
 .status-waiting, .status-paused { color: var(--wait); }
 .status-failed { color: var(--bad); }
